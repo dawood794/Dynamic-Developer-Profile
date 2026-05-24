@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dynamic Developer Profile</title>
+    <style>
+        /* Theme Variable Definitions */
+        :root {
+            /* Dark Mode Themes (Default Cyber) */
+            --bg-gradient: radial-gradient(circle at top, #1e1b4b, #0f172a);
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --border-color: rgba(255, 255, 255, 0.1);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --input-bg: #0f172a;
+            --project-bg: rgba(15, 23, 42, 0.6);
+            --project-hover: rgba(15, 23, 42, 0.8);
+            --status-bg: rgba(16, 185, 129, 0.1);
+            --status-border: rgba(16, 185, 129, 0.2);
+            --placeholder-color: #475569;
+            --avatar-placeholder: #94a3b8;
+        }
+
+        [data-theme="light"] {
+            /* Light Mode Themes (Clean Glass) */
+            --bg-gradient: linear-gradient(135deg, #f1f5f9 0%, #cbd5e1 100%);
+            --card-bg: rgba(255, 255, 255, 0.75);
+            --border-color: rgba(15, 23, 42, 0.08);
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --input-bg: #ffffff;
+            --project-bg: rgba(241, 245, 249, 0.8);
+            --project-hover: rgba(226, 232, 240, 0.9);
+            --status-bg: rgba(16, 185, 129, 0.15);
+            --status-border: rgba(16, 185, 129, 0.3);
+            --placeholder-color: #94a3b8;
+            --avatar-placeholder: #475569;
+        }
+
+        /* Global Reset & Futuristic Background */
+        body { 
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; 
+            text-align: center; 
+            background: var(--bg-gradient); 
+            color: var(--text-main);
+            padding: 50px 20px; 
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: background 0.4s ease, color 0.4s ease;
+        }
+
+        /* Sleek Glassmorphism Profile Card */
+        .card { 
+            background: var(--card-bg); 
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 35px; 
+            border-radius: 20px; 
+            border: 1px solid var(--border-color);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15); 
+            width: 100%;
+            max-width: 440px; 
+            text-align: left; 
+            box-sizing: border-box;
+            position: relative;
+            transition: background 0.4s ease, border 0.4s ease;
+        }
+
+        /* Theme Toggle Switch Element */
+        .theme-switch-wrapper {
+            position: absolute;
+            top: 20px;
+            right: 25px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .theme-mode-label {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+        }
+        .theme-switch {
+            display: inline-block;
+            height: 20px;
+            position: relative;
+            width: 40px;
+        }
+        .theme-switch input { display:none; }
+        .slider {
+            background-color: #64748b;
+            bottom: 0;
+            cursor: pointer;
+            left: 0;
+            position: absolute;
+            right: 0;
+            top: 0;
+            transition: .3s;
+            border-radius: 34px;
+        }
+        .slider:before {
+            background-color: #fff;
+            bottom: 3px;
+            content: "";
+            height: 14px;
+            left: 4px;
+            position: absolute;
+            transition: .3s;
+            width: 14px;
+            border-radius: 50%;
+        }
+        input:checked + .slider { background: linear-gradient(135deg, #6366f1, #a855f7); background-color: #6366f1; }
+        input:checked + .slider:before { transform: translateX(18px); }
+
+        /* Avatar Header Area */
+        .profile-header {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            margin-bottom: 20px;
+            margin-top: 15px;
+        }
+        .avatar-container {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            padding: 3px;
+            background: linear-gradient(135deg, #6366f1, #a855f7);
+            box-shadow: 0 0 15px rgba(99, 102, 241, 0.3);
+            margin-bottom: 12px;
+        }
+        .avatar-img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            background: var(--input-bg);
+        }
+
+        /* Typography */
+        h2 { margin: 0; color: var(--text-main); font-size: 26px; font-weight: 700; letter-spacing: -0.5px; }
+        .profile-bio { color: var(--text-muted); font-size: 14px; margin: 8px 0 0 0; max-width: 320px; line-height: 1.5; }
+        h3 { color: var(--text-muted); font-size: 14px; text-transform: uppercase; letter-spacing: 1px; margin-top: 30px; margin-bottom: 12px; border-bottom: 1px solid var(--border-color); padding-bottom: 5px; }
+        
+        /* Centered Pulse Status */
+        .status-container { 
+            text-align: center; 
+            margin-bottom: 15px; 
+            font-size: 14px; 
+            background: var(--status-bg); 
+            padding: 6px 12px; 
+            border-radius: 30px;
+            border: 1px solid var(--status-border);
+            display: inline-block;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        #statusText { color: #10b981; font-weight: 600; }
+
+        /* Modern Lists Setup */
+        .skills-list, .projects-list { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 0; }
+        .projects-list { flex-direction: column; align-items: stretch; gap: 12px; }
+        
+        /* Vibrant Skill Tags */
+        .skill-tag { 
+            background: rgba(56, 189, 248, 0.1); 
+            color: #0284c7;
+            padding: 6px 14px; 
+            border-radius: 20px; 
+            font-size: 13px; 
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            transition: all 0.2s ease;
+        }
+        [data-theme="dark"] .skill-tag { color: #38bdf8; }
+        .skill-tag:hover { background: rgba(56, 189, 248, 0.2); transform: translateY(-1px); }
+
+        /* Futuristic Project Card Block */
+        .project-item { 
+            border-radius: 12px; 
+            background: var(--project-bg); 
+            padding: 16px; 
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            border: 1px solid var(--border-color);
+            transition: all 0.2s ease;
+        }
+        .project-item:hover { border-color: rgba(139, 92, 246, 0.4); background: var(--project-hover); }
+        
+        .project-header { display: flex; justify-content: space-between; align-items: center; }
+        .project-link { color: #7c3aed; text-decoration: none; font-weight: 600; font-size: 16px; }
+        [data-theme="dark"] .project-link { color: #c084fc; }
+        .project-link:hover { text-decoration: underline; }
+        
+        .project-desc { color: var(--text-muted); font-size: 13px; margin: 0; line-height: 1.4; }
+        
+        .project-tech-group { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+        .tech-badge { background: rgba(139, 92, 246, 0.15); color: #6d28d9; font-size: 11px; padding: 2px 8px; border-radius: 4px; border: 1px solid rgba(139, 92, 246, 0.2); font-weight: 600; text-transform: uppercase; }
+        [data-theme="dark"] .tech-badge { color: #a78bfa; }
+
+        /* Crisp Close Buttons */
+        .delete-btn {
+            background: none;
+            border: none;
+            color: #64748b;
+            font-weight: bold;
+            cursor: pointer;
+            padding: 0 4px;
+            font-size: 16px;
+            transition: color 0.2s, transform 0.2s;
+        }
+        .delete-btn:hover { color: #f43f5e; transform: scale(1.2); }
+        
+        /* Input & Controls Section */
+        .form-section { margin-top: 30px; padding-top: 25px; border-top: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 12px; }
+        .input-group { display: flex; gap: 8px; }
+        .project-inputs { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+        
+        input { 
+            padding: 10px 14px; 
+            background: var(--input-bg);
+            border: 1px solid var(--border-color); 
+            border-radius: 8px; 
+            color: var(--text-main);
+            font-size: 14px;
+            flex: 1; 
+            transition: all 0.2s;
+        }
+        input::placeholder { color: var(--placeholder-color); }
+        input:focus { outline: none; border-color: #6366f1; box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2); }
+        
+        /* Interactive Buttons */
+        button { 
+            background: #4f46e5; 
+            color: white; 
+            border: none; 
+            padding: 10px 18px; 
+            font-size: 14px; 
+            font-weight: 600;
+            border-radius: 8px; 
+            cursor: pointer; 
+            transition: all 0.2s; 
+        }
+        button:hover { background: #4338ca; transform: translateY(-1px); }
+        
+        .status-btn { background: #059669; }
+        .status-btn:hover { background: #047857; }
+        
+        .project-btn { background: #7c3aed; width: 100%; padding: 12px; margin-top: 4px; }
+        .project-btn:hover { background: #6d28d9; }
+        
+        .clear-btn { background: transparent; color: #64748b; width: 100%; margin-top: 10px; border: 1px dashed rgba(100, 116, 139, 0.4); }
+        .clear-btn:hover { background: rgba(244, 63, 94, 0.1); color: #f43f5e; border-color: rgba(244, 63, 94, 0.2); }
+        
+        .avatar-svg-fill { fill: var(--avatar-placeholder); }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <!-- Theme Toggle Slider Switch Container -->
+        <div class="theme-switch-wrapper">
+            <span class="theme-mode-label" id="themeLabel">Dark Mode</span>
+            <label class="theme-switch" for="checkbox">
+                <input type="checkbox" id="checkbox" />
+                <div class="slider"></div>
+            </label>
+        </div>
+
+        <!-- Avatar & Personal Banner Section -->
+        <div class="profile-header">
+            <div class="avatar-container">
+                <svg class="avatar-img" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path class="avatar-svg-fill" d="M12 12C14.21 12 16 10.21 16 8C16 5.79 14.21 4 12 4C9.79 4 8 5.79 8 8C8 10.21 9.79 12 12 12ZM12 14C9.33 14 4 15.34 4 18V20H20V18C20 15.34 14.67 14 12 14Z"/>
+                </svg>
+            </div>
+            <h2>Developer Profile</h2>
+            <p id="bioText" class="profile-bio">Loading developer bio...</p>
+        </div>
+
+        <div class="status-container">
+            <strong>Status:</strong> <span id="statusText">Loading...</span>
+        </div>
+        
+        <h3>My Skills:</h3>
+        <ul id="skills" class="skills-list"></ul>
+
+        <h3>My Projects:</h3>
+        <ul id="projects" class="projects-list"></ul>
+
+        <div class="form-section">
+            <!-- Bio Input Section -->
+            <div class="input-group">
+                <input type="text" id="bioInput" placeholder="Update your short professional bio...">
+                <button id="updateBioBtn">Update Bio</button>
+            </div>
+
+            <!-- Status Input -->
+            <div class="input-group">
+                <input type="text" id="statusInput" placeholder="Update your status...">
+                <button id="updateStatusBtn" class="status-btn">Update</button>
+            </div>
+            
+            <!-- Skill Input -->
+            <div class="input-group">
+                <input type="text" id="skillInput" placeholder="Enter new skill (e.g. Python)">
+                <button id="addBtn">Add Skill</button>
+            </div>
+
+            <!-- Project Inputs Block -->
+            <div class="project-inputs">
+                <input type="text" id="projectNameInput" placeholder="Project Name (e.g. Obby Game)">
+                <input type="text" id="projectUrlInput" placeholder="Project URL Link (https://...)">
+                <input type="text" id="projectDescInput" placeholder="Brief description of the project...">
+                <input type="text" id="projectTechInput" placeholder="Tech stack tags (comma separated: Luau, Roblox)">
+                <button id="addProjectBtn" class="project-btn">Add Project Profile</button>
+            </div>
+            
+            <button id="clearBtn" class="clear-btn">Clear All Skills</button>
+        </div>
+    </div>
+
+    <script>
+        const skillsList = document.getElementById('skills');
+        const projectsList = document.getElementById('projects');
+        const toggleSwitch = document.querySelector('.theme-switch input[type="checkbox"]');
+        const themeLabel = document.getElementById('themeLabel');
+
+        // Theme Toggle Controller
+        function switchTheme(e) {
+            if (e.target.checked) {
+                document.documentElement.setAttribute('data-theme', 'light');
+                themeLabel.textContent = 'Light Mode';
+                localStorage.setItem('theme', 'light');
+            } else {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                themeLabel.textContent = 'Dark Mode';
+                localStorage.setItem('theme', 'dark');
+            }    
+        }
+        toggleSwitch.addEventListener('change', switchTheme, false);
+
+        // Check for saved theme preference on reload
+        const currentTheme = localStorage.getItem('theme') || 'dark';
+        if (currentTheme === 'light') {
+            document.documentElement.setAttribute('data-theme', 'light');
+            toggleSwitch.checked = true;
+            themeLabel.textContent = 'Light Mode';
+        }
+
+        // Render Skills
+        function displaySkills(skillsArray) {
+            skillsList.innerHTML = '';
+            skillsArray.forEach(skill => {
+                const li = document.createElement('li');
+                li.className = 'skill-tag';
+                li.innerHTML = `
+                    <span>${skill}</span>
+                    <button class="delete-btn" onclick="deleteSkill('${skill}')">×</button>
+                `;
+                skillsList.appendChild(li);
+            });
+        }
+
+        // Render Projects
+        function displayProjects(projectsArray) {
+            projectsList.innerHTML = '';
+            if (!projectsArray || projectsArray.length === 0) {
+                projectsList.innerHTML = '<li style="text-align:center; color:#475569; list-style:none; font-size:14px;">No projects added yet.</li>';
+                return;
+            }
+            projectsArray.forEach(project => {
+                const li = document.createElement('li');
+                li.className = 'project-item';
+                
+                const isObj = typeof project === 'object';
+                const name = isObj ? project.name : project;
+                const url = isObj ? project.url : '#';
+                const description = isObj && project.description ? project.description : 'Personal production work.';
+                const techTags = isObj && Array.isArray(project.tech) ? project.tech : [];
+                
+                const target = url !== '#' ? 'target="_blank"' : '';
+
+                let badgesHtml = '';
+                techTags.forEach(tag => {
+                    if(tag) badgesHtml += `<span class="tech-badge">${tag}</span>`;
+                });
+
+                li.innerHTML = `
+                    <div class="project-header">
+                        <span>📁 <a href="${url}" ${target} class="project-link">${name}</a></span>
+                        <button class="delete-btn" onclick="deleteProject('${name}')">×</button>
+                    </div>
+                    <p class="project-desc">${description}</p>
+                    <div class="project-tech-group">${badgesHtml}</div>
+                `;
+                projectsList.appendChild(li);
+            });
+        }
+
+        // 1. Load initial data
+        fetch('/api/profile')
+            .then(res => res.json())
+            .then(data => {
+                displaySkills(data.skills || []);
+                displayProjects(data.projects || []);
+                document.getElementById('statusText').innerText = data.status;
+                document.getElementById('bioText').innerText = data.bio || "Full Stack Programmer specializing in interactive apps.";
+            })
+            .catch(err => console.error("Error loading profile:", err));
+
+        // 2. Add skill
+        document.getElementById('addBtn').addEventListener('click', () => {
+            const input = document.getElementById('skillInput');
+            const newSkillName = input.value.trim();
+            if (!newSkillName) return;
+
+            fetch('/api/skills', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ skill: newSkillName })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    displaySkills(data.updatedSkills);
+                    input.value = '';
+                }
+            })
+            .catch(err => console.error("Error sending skill:", err));
+        });
+
+        // 3. Delete skill
+        function deleteSkill(skillName) {
+            fetch('/api/skills', {
+                method: 'DELETE',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ skill: skillName })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    displaySkills(data.updatedSkills);
+                }
+            })
+            .catch(err => console.error("Error deleting skill:", err));
+        }
+
+        // 4. Add Project
+        document.getElementById('addProjectBtn').addEventListener('click', () => {
+            const nameInput = document.getElementById('projectNameInput');
+            const urlInput = document.getElementById('projectUrlInput');
+            const descInput = document.getElementById('projectDescInput');
+            const techInput = document.getElementById('projectTechInput');
+            
+            const name = nameInput.value.trim();
+            const url = urlInput.value.trim();
+            const description = descInput.value.trim();
+            const tech = techInput.value.trim();
+            
+            if (!name) return;
+
+            fetch('/api/projects', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, url, description, tech })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    displayProjects(data.updatedProjects);
+                    nameInput.value = '';
+                    urlInput.value = '';
+                    descInput.value = '';
+                    techInput.value = '';
+                }
+            })
+            .catch(err => console.error("Error adding project:", err));
+        });
+
+        // 5. Delete Project
+        function deleteProject(projectName) {
+            fetch('/api/projects', {
+                method: 'DELETE',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name: projectName })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    displayProjects(data.updatedProjects);
+                }
+            })
+            .catch(err => console.error("Error deleting project:", err));
+        }
+
+        // 6. Clear all skills
+        document.getElementById('clearBtn').addEventListener('click', () => {
+            fetch('/api/skills/clear', { method: 'POST' })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) displaySkills(data.updatedSkills);
+                })
+                .catch(err => console.error("Error clearing skills:", err));
+        });
+
+        // 7. Update Status
+        document.getElementById('updateStatusBtn').addEventListener('click', () => {
+            const input = document.getElementById('statusInput');
+            const newStatusText = input.value.trim();
+            if (!newStatusText) return;
+
+            fetch('/api/profile/status', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ status: newStatusText })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('statusText').innerText = data.updatedStatus;
+                    input.value = '';
+                }
+            })
+            .catch(err => console.error("Error updating status:", err));
+        });
+
+        // 9. Update Bio Text
+        document.getElementById('updateBioBtn').addEventListener('click', () => {
+            const input = document.getElementById('bioInput');
+            const newBioText = input.value.trim();
+            if (!newBioText) return;
+
+            fetch('/api/profile/bio', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ bio: newBioText })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('bioText').innerText = data.updatedBio;
+                    input.value = '';
+                }
+            })
+            .catch(err => console.error("Error updating bio:", err));
+        });
+
+        // Keyboard Shortcuts
+        document.getElementById('bioInput').addEventListener('keypress', (e) => { if (e.key === 'Enter') document.getElementById('updateBioBtn').click(); });
+        document.getElementById('statusInput').addEventListener('keypress', (e) => { if (e.key === 'Enter') document.getElementById('updateStatusBtn').click(); });
+        document.getElementById('skillInput').addEventListener('keypress', (e) => { if (e.key === 'Enter') document.getElementById('addBtn').click(); });
+        document.getElementById('projectTechInput').addEventListener('keypress', (e) => { if (e.key === 'Enter') document.getElementById('addProjectBtn').click(); });
+    </script>
+</body>
+</html>
