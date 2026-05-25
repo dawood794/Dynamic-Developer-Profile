@@ -5,9 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dynamic Developer Profile</title>
     <style>
-        /* Theme Variable Definitions */
         :root {
-            /* Dark Mode Themes (Default Cyber) */
             --bg-gradient: radial-gradient(circle at top, #1e1b4b, #0f172a);
             --card-bg: rgba(30, 41, 59, 0.7);
             --border-color: rgba(255, 255, 255, 0.1);
@@ -23,7 +21,6 @@
         }
 
         [data-theme="light"] {
-            /* Light Mode Themes (Clean Glass) */
             --bg-gradient: linear-gradient(135deg, #f1f5f9 0%, #cbd5e1 100%);
             --card-bg: rgba(255, 255, 255, 0.75);
             --border-color: rgba(15, 23, 42, 0.08);
@@ -38,7 +35,6 @@
             --avatar-placeholder: #475569;
         }
 
-        /* Global Reset & Futuristic Background */
         body { 
             font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; 
             text-align: center; 
@@ -53,7 +49,6 @@
             transition: background 0.4s ease, color 0.4s ease;
         }
 
-        /* Sleek Glassmorphism Profile Card */
         .card { 
             background: var(--card-bg); 
             backdrop-filter: blur(12px);
@@ -70,7 +65,6 @@
             transition: background 0.4s ease, border 0.4s ease;
         }
 
-        /* Theme Toggle Switch Element */
         .theme-switch-wrapper {
             position: absolute;
             top: 20px;
@@ -86,12 +80,7 @@
             letter-spacing: 0.5px;
             color: var(--text-muted);
         }
-        .theme-switch {
-            display: inline-block;
-            height: 20px;
-            position: relative;
-            width: 40px;
-        }
+        .theme-switch { display: inline-block; height: 20px; position: relative; width: 40px; }
         .theme-switch input { display:none; }
         .slider {
             background-color: #64748b;
@@ -115,10 +104,10 @@
             width: 14px;
             border-radius: 50%;
         }
-        input:checked + .slider { background: linear-gradient(135deg, #6366f1, #a855f7); background-color: #6366f1; }
+        input:checked + .slider { background-color: #6366f1; }
         input:checked + .slider:before { transform: translateX(18px); }
 
-        /* Avatar Header Area */
+        /* Profile Header and Clickable Avatar */
         .profile-header {
             display: flex;
             flex-direction: column;
@@ -135,21 +124,39 @@
             background: linear-gradient(135deg, #6366f1, #a855f7);
             box-shadow: 0 0 15px rgba(99, 102, 241, 0.3);
             margin-bottom: 12px;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
         }
+        .avatar-container:hover .avatar-overlay { opacity: 1; }
         .avatar-img {
             width: 100%;
             height: 100%;
             border-radius: 50%;
             object-fit: cover;
             background: var(--input-bg);
+            display: block;
+        }
+        .avatar-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.7);
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+            border-radius: 50%;
+            text-transform: uppercase;
         }
 
-        /* Typography */
         h2 { margin: 0; color: var(--text-main); font-size: 26px; font-weight: 700; letter-spacing: -0.5px; }
         .profile-bio { color: var(--text-muted); font-size: 14px; margin: 8px 0 0 0; max-width: 320px; line-height: 1.5; }
         h3 { color: var(--text-muted); font-size: 14px; text-transform: uppercase; letter-spacing: 1px; margin-top: 30px; margin-bottom: 12px; border-bottom: 1px solid var(--border-color); padding-bottom: 5px; }
         
-        /* Centered Pulse Status */
         .status-container { 
             text-align: center; 
             margin-bottom: 15px; 
@@ -164,11 +171,9 @@
         }
         #statusText { color: #10b981; font-weight: 600; }
 
-        /* Modern Lists Setup */
         .skills-list, .projects-list { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 0; }
         .projects-list { flex-direction: column; align-items: stretch; gap: 12px; }
         
-        /* Vibrant Skill Tags */
         .skill-tag { 
             background: rgba(56, 189, 248, 0.1); 
             color: #0284c7;
@@ -185,7 +190,6 @@
         [data-theme="dark"] .skill-tag { color: #38bdf8; }
         .skill-tag:hover { background: rgba(56, 189, 248, 0.2); transform: translateY(-1px); }
 
-        /* Futuristic Project Card Block */
         .project-item { 
             border-radius: 12px; 
             background: var(--project-bg); 
@@ -209,48 +213,23 @@
         .tech-badge { background: rgba(139, 92, 246, 0.15); color: #6d28d9; font-size: 11px; padding: 2px 8px; border-radius: 4px; border: 1px solid rgba(139, 92, 246, 0.2); font-weight: 600; text-transform: uppercase; }
         [data-theme="dark"] .tech-badge { color: #a78bfa; }
 
-        /* Crisp Close Buttons */
         .delete-btn {
-            background: none;
-            border: none;
-            color: #64748b;
-            font-weight: bold;
-            cursor: pointer;
-            padding: 0 4px;
-            font-size: 16px;
-            transition: color 0.2s, transform 0.2s;
+            background: none; border: none; color: #64748b; font-weight: bold; cursor: pointer; padding: 0 4px; font-size: 16px; transition: color 0.2s, transform 0.2s;
         }
         .delete-btn:hover { color: #f43f5e; transform: scale(1.2); }
         
-        /* Input & Controls Section */
         .form-section { margin-top: 30px; padding-top: 25px; border-top: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 12px; }
         .input-group { display: flex; gap: 8px; }
         .project-inputs { display: flex; flex-direction: column; gap: 8px; width: 100%; }
         
         input { 
-            padding: 10px 14px; 
-            background: var(--input-bg);
-            border: 1px solid var(--border-color); 
-            border-radius: 8px; 
-            color: var(--text-main);
-            font-size: 14px;
-            flex: 1; 
-            transition: all 0.2s;
+            padding: 10px 14px; background: var(--input-bg); border: 1px solid var(--border-color); border-radius: 8px; color: var(--text-main); font-size: 14px; flex: 1; transition: all 0.2s;
         }
         input::placeholder { color: var(--placeholder-color); }
         input:focus { outline: none; border-color: #6366f1; box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2); }
         
-        /* Interactive Buttons */
         button { 
-            background: #4f46e5; 
-            color: white; 
-            border: none; 
-            padding: 10px 18px; 
-            font-size: 14px; 
-            font-weight: 600;
-            border-radius: 8px; 
-            cursor: pointer; 
-            transition: all 0.2s; 
+            background: #4f46e5; color: white; border: none; padding: 10px 18px; font-size: 14px; font-weight: 600; border-radius: 8px; cursor: pointer; transition: all 0.2s; 
         }
         button:hover { background: #4338ca; transform: translateY(-1px); }
         
@@ -269,7 +248,6 @@
 <body>
 
     <div class="card">
-        <!-- Theme Toggle Slider Switch Container -->
         <div class="theme-switch-wrapper">
             <span class="theme-mode-label" id="themeLabel">Dark Mode</span>
             <label class="theme-switch" for="checkbox">
@@ -278,13 +256,17 @@
             </label>
         </div>
 
-        <!-- Avatar & Personal Banner Section -->
         <div class="profile-header">
-            <div class="avatar-container">
-                <svg class="avatar-img" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path class="avatar-svg-fill" d="M12 12C14.21 12 16 10.21 16 8C16 5.79 14.21 4 12 4C9.79 4 8 5.79 8 8C8 10.21 9.79 12 12 12ZM12 14C9.33 14 4 15.34 4 18V20H20V18C20 15.34 14.67 14 12 14Z"/>
-                </svg>
+            <div class="avatar-container" id="avatarZone">
+                <div id="avatarDisplay">
+                    <svg class="avatar-img" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path class="avatar-svg-fill" d="M12 12C14.21 12 16 10.21 16 8C16 5.79 14.21 4 12 4C9.79 4 8 5.79 8 8C8 10.21 9.79 12 12 12ZM12 14C9.33 14 4 15.34 4 18V20H20V18C20 15.34 14.67 14 12 14Z"/>
+                    </svg>
+                </div>
+                <div class="avatar-overlay">Upload</div>
             </div>
+            <input type="file" id="avatarFileInput" accept="image/*" style="display: none;" />
+
             <h2>Developer Profile</h2>
             <p id="bioText" class="profile-bio">Loading developer bio...</p>
         </div>
@@ -300,25 +282,21 @@
         <ul id="projects" class="projects-list"></ul>
 
         <div class="form-section">
-            <!-- Bio Input Section -->
             <div class="input-group">
                 <input type="text" id="bioInput" placeholder="Update your short professional bio...">
                 <button id="updateBioBtn">Update Bio</button>
             </div>
 
-            <!-- Status Input -->
             <div class="input-group">
                 <input type="text" id="statusInput" placeholder="Update your status...">
                 <button id="updateStatusBtn" class="status-btn">Update</button>
             </div>
             
-            <!-- Skill Input -->
             <div class="input-group">
                 <input type="text" id="skillInput" placeholder="Enter new skill (e.g. Python)">
                 <button id="addBtn">Add Skill</button>
             </div>
 
-            <!-- Project Inputs Block -->
             <div class="project-inputs">
                 <input type="text" id="projectNameInput" placeholder="Project Name (e.g. Obby Game)">
                 <input type="text" id="projectUrlInput" placeholder="Project URL Link (https://...)">
@@ -336,6 +314,9 @@
         const projectsList = document.getElementById('projects');
         const toggleSwitch = document.querySelector('.theme-switch input[type="checkbox"]');
         const themeLabel = document.getElementById('themeLabel');
+        const avatarZone = document.getElementById('avatarZone');
+        const avatarFileInput = document.getElementById('avatarFileInput');
+        const avatarDisplay = document.getElementById('avatarDisplay');
 
         // Theme Toggle Controller
         function switchTheme(e) {
@@ -351,12 +332,51 @@
         }
         toggleSwitch.addEventListener('change', switchTheme, false);
 
-        // Check for saved theme preference on reload
         const currentTheme = localStorage.getItem('theme') || 'dark';
         if (currentTheme === 'light') {
             document.documentElement.setAttribute('data-theme', 'light');
             toggleSwitch.checked = true;
             themeLabel.textContent = 'Light Mode';
+        }
+
+        // Handle avatar click logic to open file dialog box
+        avatarZone.addEventListener('click', () => {
+            avatarFileInput.click();
+        });
+
+        // Trigger file shipping when a user selects an image
+        avatarFileInput.addEventListener('change', () => {
+            const file = avatarFileInput.files[0];
+            if (!file) return;
+
+            // Packing image safely into HTML FormData syntax
+            const formData = new FormData();
+            formData.append('avatar', file);
+
+            fetch('/api/profile/avatar', {
+                method: 'POST',
+                body: formData
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    updateAvatarView(data.avatarUrl);
+                } else {
+                    alert("Upload failed: " + data.error);
+                }
+            })
+            .catch(err => console.error("Error uploading avatar:", err));
+        });
+
+        function updateAvatarView(url) {
+            if (url) {
+                avatarDisplay.innerHTML = `<img src="${url}" class="avatar-img" alt="Profile Picture">`;
+            } else {
+                avatarDisplay.innerHTML = `
+                    <svg class="avatar-img" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path class="avatar-svg-fill" d="M12 12C14.21 12 16 10.21 16 8C16 5.79 14.21 4 12 4C9.79 4 8 5.79 8 8C8 10.21 9.79 12 12 12ZM12 14C9.33 14 4 15.34 4 18V20H20V18C20 15.34 14.67 14 12 14Z"/>
+                    </svg>`;
+            }
         }
 
         // Render Skills
@@ -417,6 +437,7 @@
                 displayProjects(data.projects || []);
                 document.getElementById('statusText').innerText = data.status;
                 document.getElementById('bioText').innerText = data.bio || "Full Stack Programmer specializing in interactive apps.";
+                updateAvatarView(data.avatar);
             })
             .catch(err => console.error("Error loading profile:", err));
 
